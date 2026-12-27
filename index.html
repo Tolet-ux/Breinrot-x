@@ -681,4 +681,171 @@
         return;
       }
       grid.innerHTML = state.inventory.map(item => `
-        <div c
+         <div class="inv-item">
+          ${caseImgHtml(item)}
+          <div style="font-weight:700;font-size:13px;">${item.name}</div>
+          <div class="muted">${item.rarity} · ${item.value} X</div>
+          <button class="btn secondary" onclick="sellItem('${item.uid}')">Продать (${Math.round(item.value * 0.7)} X)</button>
+        </div>
+      `).join('');
+    }
+
+    function getUpgradeChance(fromVal, toVal) {
+      const raw = (fromVal / Math.max(1, toVal)) * 0.85 * 100;
+      return Math.max(5, Math.min(85, Math.round(raw)));
+    }
+
+    function updateUpgradeUI() {
+      const srcSel = document.getElementById('upgradeItemSelect');
+      const tgtSel = document.getElementById('upgradeTargetSelect');
+      const btn = document.getElementById('upgradeBtn');
+      const wheel = document.getElementById('upgradeWheel');
+      const chanceText = document.getElementById('chanceText');
+
+      if (!state.inventory.length) {
+        srcSel.innerHTML = '<option value="">Нет предметов</option>';
+        btn.disabled = true;
+        chanceText.textContent = '0%';
+        return;
+      }
+
+      const prevSrc = srcSel.value;
+      srcSel.innerHTML = state.inventory.map(i => `<option value="${i.uid}">${i.name} (${i.value} X)</option>`).join('');
+      if (prevSrc && state.inventory.some(i => i.uid === prevSrc)) srcSel.value = prevSrc;
+
+      const prevTgt = tgtSel.value;
+      tgtSel.innerHTML = CASES.map(c => `<option value="${c.id}">${c.name} (${c.value} X)</option>`).join('');
+      if (prevTgt) tgtSel.value = prevTgt;
+
+      const item = state.inventory.find(i => i.uid === srcSel.value) || state.inventory[0];
+      const target = CASES.find(c => c.id === tgtSel.value) || CASES[CASES.length - 1];
+      const chance = getUpgradeChance(item.value, target.value);
+
+      chanceText.textContent = chance + '%';
+      wheel.style.setProperty('--chance', chance + '%');
+      btn.disabled = false;
+    }
+
+    function runUpgrade() {
+      const srcUid = document.getElementById('upgradeItemSelect').value;
+      const tgtId = document.getElementById('upgradeTargetSelect').value;
+      const idx = state.inventory.findIndex(i => i.uid === srcUid);
+      const target = CASES.find(c => c.id === tgtId);
+      if (idx === -1 || !target) return;
+
+      const item = state.inventory[idx];
+      const chance = getUpgradeChance(item.value, target.value);
+      const wheel = document.getElementById('upgradeWheel');
+      const win = Math.random() * 100 < chance;
+
+      state.upgrades += 1;
+      const spinDeg = 720 + (win ? Math.random() * (chance * 3.6) : chance * 3.6 + Math.random() * ((100 - chance) * 3.6));
+      wheel.style.transform = `rotate(${spinDeg}deg)`;
+
+      if (win) {
+        state.inventory[idx] = {
+          uid: 'upg-' + Date.now(),
+          caseId: target.id,
+          name: target.name,
+          image: target.image,
+          value: target.value,
+          rarity: target.rarity
+        };
+        saveState();
+        setTimeout(() => {
+          spawnConfetti();
+          showToast(`Успех! Получен ${target.name}`);
+          renderAll();
+        }, 1200);
+      } else {
+        state.inventory.splice(idx, 1);
+        saveState();
+        setTimeout(() => {
+          showToast('Неудача — предмет сгорел');
+          renderAll();
+        }, 1200);
+      }
+    }
+
+    function renderQuests() {
+      const list = document.getElementById('questsList');
+      list.innerHTML = QUESTS.map(q => {
+        const done = state[q.field] >= q.target;
+        const claimed = state.claimedQuests.includes(q.id);
+        return `
+          <div class="quest-row">
+            <div>
+              <div style="font-weight:700;font-size:14px;">${q.title}</div>
+              <div class="muted">+${q.reward} X (${Math.min(state[q.field], q.target)}/${q.target})</div>
+            </div>
+            <button class="btn" style="width:auto;padding:8px 12px;" ${!done || claimed ? 'disabled' : ''} onclick="claimQuest('${q.id}', ${q.reward})">
+              ${claimed ? 'Получено' : 'Забрать'}
+            </button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function claimQuest(id, reward) {
+      if (state.claimedQuests.includes(id)) return;
+      state.claimedQuests.push(id);
+      state.balance += reward;
+      saveState();
+      spawnConfetti();
+      showToast(`+${reward} X за задание`);
+      renderAll();
+    }
+
+    function resetSave() {
+      state = defaultState();
+      saveState();
+      showToast('Прогресс сброшен');
+      renderAll();
+    }
+
+    function renderProfile() {
+      const tgUser = window.Telegram?.WebApp?.initDataUnsafe?.user;
+      const name = tgUser ? `${tgUser.first_name || ''} ${tgUser.username ? '@' + tgUser.username : ''}`.trim() : 'Гость (браузер)';
+      document.getElementById('profileInfo').innerHTML = `
+        Игрок: <strong>${name}</strong><br/>
+        Открыто кейсов: <strong>${state.opened}</strong><br/>
+        Апгрейдов: <strong>${state.upgrades}</strong><br/>
+        Предметов в инвентаре: <strong>${state.inventory.length}</strong>
+      `;
+    }
+
+    function updateFreeTimer() {
+      const cd = 60 * 60 * 1000;
+      const left = Math.max(0, cd - (Date.now() - state.lastFreeAt));
+      const btn = document.getElementById('claimFreeBtn');
+      const label = document.getElementById('freeTimer');
+      if (left === 0) {
+        label.textContent = 'Готов';
+        btn.disabled = isSpinning;
+      } else {
+        const mins = Math.ceil(left / 60000);
+        label.textContent = `${mins} мин`;
+        btn.disabled = true;
+      }
+    }
+
+    function renderAll() {
+      document.getElementById('balance').textContent = state.balance;
+      renderCases();
+      renderInventory();
+      updateUpgradeUI();
+      renderQuests();
+      renderProfile();
+      updateFreeTimer();
+    }
+
+    try {
+      window.Telegram?.WebApp?.ready();
+      window.Telegram?.WebApp?.expand();
+    } catch {}
+
+    setInterval(updateFreeTimer, 15000);
+    renderAll();
+  </script>
+</body>
+</html>
