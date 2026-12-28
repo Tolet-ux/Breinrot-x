@@ -7,22 +7,21 @@
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
     :root {
-      --bg: #070e17;
-      --bg-2: #0c1624;
-      --card: #101b2c;
-      --card-2: #16243a;
-      --line: rgba(110, 155, 220, 0.16);
-      --line-strong: rgba(59, 130, 246, 0.45);
-      --text: #f3f7ff;
-      --muted: #8ea3c2;
+      --bg: #050b14;
+      --bg-2: #0a1626;
+      --card: #0e1c30;
+      --card-2: #142742;
+      --line: rgba(56, 189, 248, 0.22);
+      --line-strong: rgba(34, 211, 238, 0.55);
+      --text: #f1f7ff;
+      --muted: #8aa4c7;
       --blue: #3b82f6;
-      --blue-dark: #1d4ed8;
       --cyan: #22d3ee;
+      --teal: #14b8a6;
+      --gold: #fbbf24;
       --green: #22c55e;
-      --green-btn: #2d6a4f;
-      --gold: #f5b942;
       --danger: #ef4444;
-      --radius: 14px;
+      --radius: 16px;
     }
 
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -31,20 +30,33 @@
       margin: 0;
       padding: 0;
       min-height: 100%;
-      background:
-        radial-gradient(circle at 50% 0%, rgba(37, 99, 235, 0.16), transparent 45%),
-        linear-gradient(180deg, #0b1422 0%, var(--bg) 100%);
       color: var(--text);
       font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+      background:
+        radial-gradient(circle at 18% 0%, rgba(34, 211, 238, 0.18), transparent 44%),
+        radial-gradient(circle at 85% 12%, rgba(59, 130, 246, 0.2), transparent 46%),
+        linear-gradient(180deg, var(--bg-2) 0%, var(--bg) 100%);
       overflow-x: hidden;
     }
 
-    /* Прелоадер */
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background-image:
+        linear-gradient(rgba(34, 211, 238, 0.045) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(34, 211, 238, 0.045) 1px, transparent 1px);
+      background-size: 28px 28px;
+      z-index: 0;
+    }
+
+    /* Кибер-прелоадер */
     #preloader {
       position: fixed;
       inset: 0;
-      z-index: 200;
-      background: #070e17;
+      z-index: 250;
+      background: radial-gradient(circle at 50% 42%, #0c253d 0%, #040911 100%);
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -52,87 +64,99 @@
       gap: 14px;
       transition: opacity 0.35s ease, visibility 0.35s ease;
     }
-    #preloader.hide { opacity: 0; visibility: hidden; }
-    .loader-ring {
-      width: 56px;
-      height: 56px;
+    #preloader.hide { opacity: 0; visibility: hidden; pointer-events: none; }
+    .radar {
+      position: relative;
+      width: 92px;
+      height: 92px;
       border-radius: 50%;
-      border: 4px solid rgba(59, 130, 246, 0.2);
-      border-top-color: var(--blue);
-      border-right-color: var(--cyan);
-      animation: spin 0.9s linear infinite;
+      border: 2px solid rgba(34, 211, 238, 0.35);
+      box-shadow: 0 0 32px rgba(34, 211, 238, 0.32), inset 0 0 24px rgba(59, 130, 246, 0.25);
+      display: grid;
+      place-items: center;
+      overflow: hidden;
     }
-    @keyframes spin { to { transform: rotate(360deg); } }
+    .radar::before {
+      content: "";
+      position: absolute;
+      inset: -10%;
+      background: conic-gradient(from 0deg, rgba(34, 211, 238, 0.65), transparent 55%);
+      animation: radarSpin 1.1s linear infinite;
+    }
+    .radar-core {
+      position: relative;
+      z-index: 2;
+      width: 66px;
+      height: 66px;
+      border-radius: 50%;
+      background: #06111e;
+      border: 1px solid rgba(34, 211, 238, 0.45);
+      display: grid;
+      place-items: center;
+      font-weight: 900;
+      font-size: 22px;
+      color: var(--cyan);
+    }
+    .load-track {
+      width: 220px;
+      height: 6px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      overflow: hidden;
+    }
+    .load-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--blue), var(--cyan), var(--gold));
+      transition: width 0.16s ease;
+    }
+    @keyframes radarSpin { to { transform: rotate(360deg); } }
 
-    /* Верхняя панель */
+    /* Шапка */
     .topbar {
       position: sticky;
       top: 0;
       z-index: 40;
-      height: 56px;
+      height: 58px;
       padding: 0 14px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      background: rgba(7, 14, 23, 0.92);
-      backdrop-filter: blur(12px);
+      background: rgba(5, 11, 20, 0.9);
+      backdrop-filter: blur(14px);
       border-bottom: 1px solid var(--line);
-    }
-    .topbar-left {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-    .burger {
-      width: 28px;
-      height: 28px;
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      gap: 5px;
-      cursor: pointer;
-    }
-    .burger span {
-      display: block;
-      height: 2.5px;
-      border-radius: 2px;
-      background: #dbeafe;
     }
     .brand {
       font-weight: 900;
       font-size: 18px;
-      letter-spacing: 0.6px;
-      color: #60a5fa;
+      letter-spacing: 0.7px;
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 7px;
+      text-shadow: 0 0 16px rgba(34, 211, 238, 0.45);
     }
-    .brand .x-badge { color: var(--cyan); }
-    .balance-wrap {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-    .balance-box {
+    .brand .x { color: var(--cyan); }
+    .bal-group { display: flex; align-items: center; gap: 6px; }
+    .bal-pill {
       display: inline-flex;
       align-items: center;
       gap: 6px;
       height: 34px;
-      padding: 0 10px;
-      border-radius: 8px;
-      background: #111c2d;
-      border: 1px solid rgba(245, 185, 66, 0.4);
-      font-weight: 800;
+      padding: 0 11px;
+      border-radius: 9px;
+      background: #102038;
+      border: 1px solid rgba(251, 191, 36, 0.45);
+      font-weight: 900;
       font-size: 14px;
     }
-    .coin-icon {
-      display: inline-grid;
-      place-items: center;
+    .x-coin {
       width: 18px;
       height: 18px;
       border-radius: 50%;
+      display: inline-grid;
+      place-items: center;
       background: var(--gold);
-      color: #1f1600;
+      color: #1c1300;
       font-size: 11px;
       font-weight: 900;
     }
@@ -140,81 +164,68 @@
       width: 34px;
       height: 34px;
       border: 0;
-      border-radius: 8px;
-      background: var(--blue);
+      border-radius: 9px;
+      background: linear-gradient(180deg, #4f94ff, #2563eb);
       color: #fff;
       font-size: 20px;
-      font-weight: 800;
+      font-weight: 900;
       cursor: pointer;
     }
 
     .app {
-      max-width: 520px;
+      position: relative;
+      z-index: 1;
+      max-width: 540px;
       margin: 0 auto;
-      padding: 14px 12px 92px;
-    }
-    .page-title {
-      font-size: 24px;
-      font-weight: 900;
-      margin: 2px 0 12px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
+      padding: 14px 12px 94px;
     }
     .section { display: none; }
-    .section.active { display: block; animation: fadeIn 0.2s ease; }
-    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+    .section.active { display: block; animation: fadeUp 0.2s ease; }
+    @keyframes fadeUp { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 
     .card {
-      background: var(--card);
+      background: rgba(14, 28, 48, 0.9);
       border: 1px solid var(--line);
       border-radius: var(--radius);
       padding: 14px;
       margin-bottom: 12px;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.3);
     }
     .muted { color: var(--muted); font-size: 12.5px; }
 
-    /* Кнопки */
     .btn {
       width: 100%;
       border: 0;
-      border-radius: 10px;
+      border-radius: 11px;
       padding: 11px 14px;
       font-weight: 800;
       font-size: 14px;
       cursor: pointer;
       color: #fff;
-      background: linear-gradient(180deg, #4f94ff 0%, #2563eb 100%);
-      box-shadow: 0 3px 0 #1e40af;
+      background: linear-gradient(180deg, #4f94ff, #2563eb);
+      box-shadow: 0 3px 0 #1e3a8a;
     }
-    .btn:active { transform: translateY(2px); box-shadow: 0 1px 0 #1e40af; }
-    .btn.dark {
-      background: #1a2940;
-      border: 1px solid var(--line);
-      box-shadow: none;
-    }
-    .btn.green {
-      background: linear-gradient(180deg, #3b8a68 0%, #2d6a4f 100%);
-      box-shadow: 0 3px 0 #1b4332;
-    }
-    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn:active { transform: translateY(2px); box-shadow: 0 1px 0 #1e3a8a; }
+    .btn.cyan { background: linear-gradient(90deg, var(--cyan), var(--blue)); color: #03131d; box-shadow: 0 3px 0 #0e7490; }
+    .btn.green { background: linear-gradient(180deg, #34d399, #15803d); box-shadow: 0 3px 0 #14532d; }
+    .btn.dark { background: #16263f; border: 1px solid var(--line); box-shadow: none; }
+    .btn:disabled { opacity: 0.48; cursor: not-allowed; }
 
-    /* Вкладка Кейсы */
-    .cases-header {
+    /* Кейсы */
+    .cases-head {
       display: flex;
       align-items: center;
-      gap: 8px;
-      margin: 6px 0 12px;
-      font-weight: 800;
-      font-size: 17px;
+      justify-content: space-between;
+      margin: 4px 0 12px;
     }
-    .badge-new {
-      background: #1d4ed8;
-      color: #fff;
+    .badge-x {
+      background: rgba(34, 211, 238, 0.15);
+      border: 1px solid var(--line-strong);
+      color: var(--cyan);
       font-size: 11px;
-      padding: 2px 7px;
-      border-radius: 6px;
-      font-weight: 800;
+      font-weight: 900;
+      padding: 3px 8px;
+      border-radius: 999px;
     }
     .cases-grid {
       display: grid;
@@ -224,45 +235,33 @@
     .case-card {
       background: var(--card);
       border: 1px solid var(--line);
-      border-radius: 14px;
+      border-radius: 16px;
       overflow: hidden;
-      display: flex;
-      flex-direction: column;
       cursor: pointer;
-      transition: transform 0.12s ease, border-color 0.15s ease;
+      transition: transform 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease;
     }
-    .case-card:active { transform: scale(0.98); }
-    .case-card:hover { border-color: var(--line-strong); }
-    .case-banner {
-      background: #1d4ed8;
-      color: #eaf2ff;
+    .case-card:hover { border-color: var(--cyan); box-shadow: 0 0 20px rgba(34, 211, 238, 0.16); transform: translateY(-2px); }
+    .case-ribbon {
+      background: linear-gradient(90deg, #1d4ed8, #0891b2);
+      color: #fff;
       font-size: 10.5px;
       font-weight: 800;
       text-align: center;
       padding: 4px 6px;
-      letter-spacing: 0.3px;
     }
-    .case-emoji-box {
-      height: 112px;
+    .case-emoji {
+      height: 108px;
       display: grid;
       place-items: center;
       font-size: 56px;
-      background: radial-gradient(circle at center, #1a2d49 0%, #0d1726 100%);
+      background: radial-gradient(circle at center, #183052 0%, #091322 100%);
     }
-    .case-body {
-      padding: 10px;
-      text-align: center;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-    .case-name { font-weight: 800; font-size: 15px; }
-    .case-sub { color: var(--muted); font-size: 12px; }
-    .case-price-btn {
-      margin-top: 2px;
-      padding: 8px;
-      border-radius: 8px;
-      background: #172336;
+    .case-body { padding: 10px; text-align: center; display: flex; flex-direction: column; gap: 6px; }
+    .case-name { font-weight: 900; font-size: 14.5px; }
+    .case-price {
+      padding: 7px;
+      border-radius: 9px;
+      background: #0a1525;
       border: 1px solid var(--line);
       font-weight: 800;
       font-size: 13px;
@@ -277,8 +276,8 @@
       position: relative;
       overflow: hidden;
       border-radius: 12px;
-      border: 1px solid var(--line-strong);
-      background: #09121e;
+      border: 1px solid rgba(251, 191, 36, 0.55);
+      background: #06101c;
       padding: 10px 0;
       margin: 10px 0;
     }
@@ -288,15 +287,10 @@
       width: 3px;
       transform: translateX(-50%);
       background: var(--gold);
-      z-index: 5;
-      box-shadow: 0 0 10px var(--gold);
+      box-shadow: 0 0 14px var(--gold);
+      z-index: 6;
     }
-    .roulette-track {
-      display: flex;
-      gap: 8px;
-      padding: 0 10px;
-      will-change: transform;
-    }
+    .roulette-track { display: flex; gap: 8px; padding: 0 10px; will-change: transform; }
     .reel-item {
       flex: 0 0 92px;
       background: var(--card-2);
@@ -305,431 +299,104 @@
       padding: 8px 6px;
       text-align: center;
     }
-    .reel-emoji { font-size: 34px; line-height: 1.2; }
-    .reel-name {
-      margin-top: 4px;
-      font-size: 11px;
-      font-weight: 700;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
+    .reel-item.coins { border-color: rgba(251, 191, 36, 0.7); }
+    .reel-name { font-size: 11px; font-weight: 700; margin-top: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
-    /* Вкладка Апгрейдер */
-    .upg-top {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 10px;
-    }
-    .toggle-wrap {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      font-size: 13px;
-      color: var(--muted);
-      font-weight: 700;
-    }
+    /* Апгрейдер */
+    .upg-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
     .switch {
-      position: relative;
-      width: 42px;
-      height: 22px;
-      border-radius: 999px;
-      background: #1b2a40;
-      cursor: pointer;
+      width: 42px; height: 22px; border-radius: 999px; background: #1b2d49; position: relative; cursor: pointer;
     }
     .switch::after {
-      content: "";
-      position: absolute;
-      top: 3px; left: 3px;
-      width: 16px; height: 16px;
-      border-radius: 50%;
-      background: #8ea3c2;
-      transition: transform 0.2s ease, background 0.2s ease;
+      content: ""; position: absolute; top: 3px; left: 3px; width: 16px; height: 16px; border-radius: 50%;
+      background: #94a3b8; transition: transform 0.2s ease, background 0.2s ease;
     }
-    .switch.on::after {
-      transform: translateX(20px);
-      background: var(--cyan);
+    .switch.on::after { transform: translateX(20px); background: var(--cyan); }
+    .wheel-stage { display: flex; justify-content: center; margin: 10px 0 16px; position: relative; }
+    .wheel-outer {
+      position: relative; width: 242px; height: 242px; border-radius: 50%; padding: 10px;
+      border: 2px solid var(--cyan); box-shadow: 0 0 28px rgba(34, 211, 238, 0.28);
+      display: grid; place-items: center;
     }
-
-    .wheel-stage {
-      display: flex;
-      justify-content: center;
-      margin: 10px 0 18px;
-      position: relative;
+    .wheel-pointer {
+      position: absolute; top: -6px; left: 50%; transform: translateX(-50%);
+      border-left: 11px solid transparent; border-right: 11px solid transparent; border-top: 20px solid var(--gold);
+      z-index: 8; filter: drop-shadow(0 0 6px var(--gold));
     }
-    .upg-wheel-outer {
-      position: relative;
-      width: 248px;
-      height: 248px;
-      border-radius: 50%;
-      padding: 10px;
-      background:
-        repeating-conic-gradient(from -90deg, rgba(148, 163, 184, 0.35) 0deg 1.2deg, transparent 1.2deg 6deg);
-      border: 2px solid #2563eb;
-      box-shadow: 0 0 28px rgba(37, 99, 235, 0.35);
-      display: grid;
-      place-items: center;
+    .wheel-fill {
+      width: 100%; height: 100%; border-radius: 50%;
+      background: conic-gradient(#2563eb 0% var(--pct, 50%), #0a1424 var(--pct, 50%) 100%);
+      display: grid; place-items: center; transition: transform 2.2s cubic-bezier(0.14, 0.88, 0.2, 1);
     }
-    .upg-pointer {
-      position: absolute;
-      top: -6px;
-      left: 50%;
-      transform: translateX(-50%);
-      width: 0; height: 0;
-      border-left: 11px solid transparent;
-      border-right: 11px solid transparent;
-      border-top: 20px solid #93c5fd;
-      z-index: 10;
-      filter: drop-shadow(0 0 6px #60a5fa);
+    .wheel-inner {
+      width: 166px; height: 166px; border-radius: 50%; background: #07111f;
+      border: 1px solid var(--line-strong); display: flex; flex-direction: column; align-items: center; justify-content: center;
     }
-    .upg-wheel-fill {
-      width: 100%;
-      height: 100%;
-      border-radius: 50%;
-      background: conic-gradient(#2563eb 0% var(--pct, 50%), #0d1626 var(--pct, 50%) 100%);
-      display: grid;
-      place-items: center;
-      transition: transform 2.4s cubic-bezier(0.14, 0.88, 0.2, 1);
-    }
-    .upg-wheel-inner {
-      width: 170px;
-      height: 170px;
-      border-radius: 50%;
-      background: #0a1220;
-      border: 2px solid rgba(96, 165, 250, 0.25);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 4px;
-    }
-    .upg-pct { font-size: 32px; font-weight: 900; color: #fff; }
-    .upg-lbl { font-size: 12px; letter-spacing: 2px; color: var(--muted); font-weight: 700; }
-
-    .upg-slots {
-      display: grid;
-      grid-template-columns: 1fr auto 1fr;
-      gap: 8px;
-      align-items: stretch;
-      margin-bottom: 12px;
-    }
+    .upg-slots { display: grid; grid-template-columns: 1fr auto 1fr; gap: 8px; margin-bottom: 12px; }
     .upg-slot {
-      background: var(--card);
-      border: 1px solid var(--line);
-      border-radius: 12px;
-      padding: 10px 8px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      text-align: center;
-      min-height: 132px;
-      gap: 6px;
-      cursor: pointer;
+      background: var(--card); border: 1px solid var(--line); border-radius: 13px; padding: 10px 8px;
+      min-height: 128px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; cursor: pointer;
     }
-    .upg-slot-tabs {
-      display: flex;
-      background: #0a1320;
-      border-radius: 7px;
-      overflow: hidden;
-      width: 100%;
-      margin-bottom: 4px;
-    }
-    .upg-slot-tabs button {
-      flex: 1;
-      border: 0;
-      background: transparent;
-      color: var(--muted);
-      font-size: 11px;
-      font-weight: 800;
-      padding: 5px 4px;
-      cursor: pointer;
-    }
-    .upg-slot-tabs button.active {
-      background: #2563eb;
-      color: #fff;
-    }
-    .slot-emoji { font-size: 38px; line-height: 1.1; }
-    .mult-row {
-      display: grid;
-      grid-template-columns: repeat(6, 1fr);
-      gap: 6px;
-      margin-top: 10px;
-    }
-    .mult-btn {
-      border: 1px solid var(--line);
-      background: #111c2d;
-      color: var(--text);
-      border-radius: 8px;
-      padding: 8px 2px;
-      font-size: 12px;
-      font-weight: 800;
-      cursor: pointer;
-    }
-    .mult-btn.active { border-color: var(--blue); background: #1c3152; }
+    .slot-tabs { display: flex; width: 100%; background: #081220; border-radius: 7px; overflow: hidden; }
+    .slot-tabs button { flex: 1; border: 0; background: transparent; color: var(--muted); font-size: 11px; font-weight: 800; padding: 5px; cursor: pointer; }
+    .slot-tabs button.active { background: #2563eb; color: #fff; }
+    .mult-row { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; margin-top: 10px; }
+    .mult-btn { border: 1px solid var(--line); background: #0e1a2d; color: var(--text); border-radius: 8px; padding: 8px 2px; font-size: 12px; font-weight: 800; cursor: pointer; }
 
-    /* Вкладка Бесплатно */
-    .free-hero {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-    }
-    .timer-row {
-      display: flex;
-      gap: 6px;
-      margin: 10px 0 12px;
-    }
-    .timer-box {
-      min-width: 40px;
-      text-align: center;
-      padding: 7px 6px;
-      border-radius: 8px;
-      background: #0a1320;
-      border: 1px solid var(--line);
-      font-weight: 900;
-      font-size: 16px;
-    }
-    .giveaway-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-      margin-bottom: 12px;
-    }
-    .gw-card {
-      background: var(--card);
-      border: 1px solid var(--line);
-      border-radius: 14px;
-      padding: 12px;
-      text-align: center;
-    }
-    .list-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      background: var(--card);
-      border: 1px solid var(--line);
-      border-radius: 12px;
-      padding: 12px;
-      margin-bottom: 8px;
-    }
+    /* Бесплатно & Профиль */
+    .timer-row { display: flex; gap: 6px; margin: 10px 0; }
+    .timer-box { min-width: 42px; text-align: center; padding: 7px 6px; border-radius: 8px; background: #081322; border: 1px solid var(--line); font-weight: 900; font-size: 16px; }
+    .gw-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+    .gw-card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 12px; text-align: center; }
+    .list-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 12px; margin-bottom: 8px; }
+    .profile-head { display: flex; align-items: center; gap: 14px; margin-bottom: 12px; }
+    .avatar { width: 64px; height: 64px; border-radius: 50%; background: linear-gradient(135deg, var(--cyan), var(--blue)); display: grid; place-items: center; font-size: 28px; font-weight: 900; color: #04121d; }
+    .best-drop { background: linear-gradient(90deg, #1d180e, #0f1d32); border: 1px solid rgba(251, 191, 36, 0.4); border-radius: 14px; padding: 13px; display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+    .stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+    .stat-card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 12px; display: flex; align-items: center; gap: 10px; }
+    .seg-tabs { display: grid; grid-template-columns: 1fr 1fr; background: #0a1423; border-radius: 10px; overflow: hidden; border: 1px solid var(--line); margin-bottom: 10px; }
+    .seg-tabs button { border: 0; padding: 10px; background: transparent; color: var(--muted); font-weight: 800; cursor: pointer; }
+    .seg-tabs button.active { background: linear-gradient(90deg, var(--cyan), var(--blue)); color: #04131d; }
+    .inv-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+    .inv-item { background: var(--card-2); border: 1px solid var(--line); border-radius: 12px; padding: 10px; text-align: center; display: flex; flex-direction: column; gap: 5px; }
 
-    /* Вкладка Профиль */
-    .profile-head {
-      display: flex;
-      align-items: center;
-      gap: 14px;
-      margin-bottom: 14px;
-    }
-    .avatar {
-      width: 68px;
-      height: 68px;
-      border-radius: 50%;
-      background: linear-gradient(135deg, #38bdf8, #2563eb);
-      display: grid;
-      place-items: center;
-      font-size: 30px;
-      font-weight: 900;
-      color: #fff;
-      flex-shrink: 0;
-    }
-    .profile-bal-row {
-      display: grid;
-      grid-template-columns: auto 1fr 1fr;
-      gap: 8px;
-      align-items: center;
-    }
-    .best-drop {
-      background: linear-gradient(90deg, #1b1710 0%, #111b2b 100%);
-      border: 1px solid rgba(245, 185, 66, 0.35);
-      border-radius: 14px;
-      padding: 14px;
-      display: flex;
-      align-items: center;
-      gap: 14px;
-      margin-bottom: 12px;
-    }
-    .stats-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-      margin-bottom: 12px;
-    }
-    .stat-card {
-      background: var(--card);
-      border: 1px solid var(--line);
-      border-radius: 12px;
-      padding: 12px;
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-    .stat-emoji { font-size: 26px; }
-    .stat-val { font-size: 19px; font-weight: 900; }
-    .seg-tabs {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      background: #0d1624;
-      border-radius: 10px;
-      overflow: hidden;
-      border: 1px solid var(--line);
-      margin-bottom: 10px;
-    }
-    .seg-tabs button {
-      border: 0;
-      padding: 10px;
-      background: transparent;
-      color: var(--muted);
-      font-weight: 800;
-      font-size: 14px;
-      cursor: pointer;
-    }
-    .seg-tabs button.active {
-      background: linear-gradient(180deg, #4f94ff 0%, #2563eb 100%);
-      color: #fff;
-    }
-    .inv-grid {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 8px;
-    }
-    .inv-item {
-      background: var(--card-2);
-      border: 1px solid var(--line);
-      border-radius: 12px;
-      padding: 10px;
-      text-align: center;
-      display: flex;
-      flex-direction: column;
-      gap: 5px;
-    }
-
-    /* Нижняя навигация */
+    /* Навигация */
     .bottom-nav {
-      position: fixed;
-      left: 0; right: 0; bottom: 0;
-      height: 66px;
-      background: rgba(7, 14, 23, 0.96);
-      backdrop-filter: blur(12px);
-      border-top: 1px solid var(--line);
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      z-index: 50;
+      position: fixed; left: 0; right: 0; bottom: 0; height: 66px;
+      background: rgba(5, 11, 20, 0.96); backdrop-filter: blur(14px);
+      border-top: 1px solid var(--line); display: grid; grid-template-columns: repeat(4, 1fr); z-index: 50;
     }
-    .nav-btn {
-      border: 0;
-      background: transparent;
-      color: var(--muted);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 3px;
-      font-size: 11px;
-      font-weight: 700;
-      cursor: pointer;
-      position: relative;
-    }
-    .nav-btn .ico { font-size: 20px; line-height: 1; }
+    .nav-btn { border: 0; background: transparent; color: var(--muted); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font-size: 11px; font-weight: 800; cursor: pointer; position: relative; }
     .nav-btn.active { color: #fff; }
-    .nav-btn.active::before {
-      content: "";
-      position: absolute;
-      top: 0;
-      width: 38px;
-      height: 3px;
-      border-radius: 0 0 4px 4px;
-      background: var(--cyan);
-      box-shadow: 0 0 10px var(--cyan);
-    }
+    .nav-btn.active::before { content: ""; position: absolute; top: 0; width: 38px; height: 3px; border-radius: 0 0 4px 4px; background: var(--cyan); box-shadow: 0 0 10px var(--cyan); }
 
-    /* Модалки */
-    .modal {
-      position: fixed;
-      inset: 0;
-      z-index: 120;
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 14px;
-      background: rgba(2, 6, 12, 0.8);
-      backdrop-filter: blur(6px);
-    }
+    /* Модалки & тосты */
+    .modal { position: fixed; inset: 0; z-index: 140; display: none; align-items: center; justify-content: center; padding: 14px; background: rgba(2, 6, 12, 0.82); backdrop-filter: blur(6px); }
     .modal.open { display: flex; }
-    .modal-box {
-      width: min(460px, 100%);
-      max-height: 82vh;
-      overflow-y: auto;
-      background: #0f1b2e;
-      border: 1px solid var(--line-strong);
-      border-radius: 16px;
-      padding: 14px;
-    }
-    .pool-grid {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 8px;
-      margin: 12px 0;
-    }
-    .pool-item {
-      background: #0a1423;
-      border: 1px solid var(--line);
-      border-radius: 10px;
-      padding: 10px 8px;
-      text-align: center;
-    }
-    .pool-item.coins { border-color: rgba(245, 185, 66, 0.55); background: rgba(245, 185, 66, 0.08); }
-
-    .toast {
-      position: fixed;
-      top: 66px;
-      left: 50%;
-      transform: translateX(-50%) translateY(-16px);
-      opacity: 0;
-      pointer-events: none;
-      z-index: 150;
-      background: #142640;
-      border: 1px solid var(--blue);
-      color: #fff;
-      padding: 9px 14px;
-      border-radius: 10px;
-      font-weight: 800;
-      font-size: 13px;
-      transition: all 0.2s ease;
-      max-width: 92vw;
-      text-align: center;
-    }
+    .modal-box { width: min(460px, 100%); max-height: 82vh; overflow-y: auto; background: #0e1d32; border: 1px solid var(--line-strong); border-radius: 16px; padding: 14px; }
+    .pool-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 12px 0; }
+    .pool-item { background: #081322; border: 1px solid var(--line); border-radius: 10px; padding: 10px 8px; text-align: center; }
+    .pool-item.coins { border-color: rgba(251, 191, 36, 0.65); background: rgba(251, 191, 36, 0.08); }
+    .toast { position: fixed; top: 68px; left: 50%; transform: translateX(-50%) translateY(-16px); opacity: 0; pointer-events: none; z-index: 180; background: #102542; border: 1px solid var(--cyan); color: #fff; padding: 9px 14px; border-radius: 10px; font-weight: 800; font-size: 13px; transition: all 0.2s ease; max-width: 92vw; text-align: center; }
     .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
-
-    .confetti { position: fixed; inset: 0; pointer-events: none; z-index: 160; overflow: hidden; }
-    .confetti i {
-      position: absolute;
-      top: -12px;
-      width: 8px; height: 13px;
-      border-radius: 2px;
-      animation: fall 1.4s linear forwards;
-    }
+    .confetti { position: fixed; inset: 0; pointer-events: none; z-index: 190; overflow: hidden; }
+    .confetti i { position: absolute; top: -12px; width: 8px; height: 13px; border-radius: 2px; animation: fall 1.4s linear forwards; }
     @keyframes fall { to { transform: translateY(105vh) rotate(520deg); opacity: 0; } }
   </style>
 </head>
 <body>
   <div id="preloader">
-    <div class="loader-ring"></div>
-    <div style="font-weight:900;letter-spacing:1px;">BRAINROT X</div>
+    <div class="radar"><div class="radar-core">X</div></div>
+    <div style="font-weight:900;letter-spacing:1.2px;">BRAINROT X</div>
+    <div class="load-track"><div class="load-fill" id="loadFill"></div></div>
+    <div class="muted" id="loadText">Инициализация... 0%</div>
   </div>
 
   <header class="topbar">
-    <div class="topbar-left">
-      <div class="burger" onclick="showToast('Brainrot X · Версия на эмодзи')">
-        <span></span><span></span><span></span>
-      </div>
-      <div class="brand">BRAIN <span>🤖</span> <span class="x-badge">X</span></div>
-    </div>
-    <div class="balance-wrap">
-      <div class="balance-box"><span class="coin-icon">X</span><span id="balance">500</span></div>
-      <button class="plus-btn" onclick="quickTopup()" title="+250 X">+</button>
+    <div class="brand">BRAIN <span>🤖</span> <span class="x">X</span></div>
+    <div class="bal-group">
+      <div class="bal-pill"><span class="x-coin">X</span><span id="balance">500</span></div>
+      <button class="plus-btn" onclick="quickTopup()">+</button>
     </div>
   </header>
 
@@ -737,11 +404,10 @@
   <div id="confetti" class="confetti"></div>
 
   <main class="app">
-    <!-- КЕЙСЫ -->
     <section id="tab-cases" class="section active">
       <div class="card" id="spinnerCard" style="display:none;">
-        <div style="display:flex;justify-content:space-between;align-items:center;font-weight:800;font-size:14px;">
-          <span id="spinnerTitle">Открытие кейса</span>
+        <div style="display:flex;justify-content:space-between;font-weight:800;font-size:14px;">
+          <span id="spinnerTitle">Открытие</span>
           <span class="muted" id="spinnerStatus">Крутим...</span>
         </div>
         <div class="roulette-wrap">
@@ -751,28 +417,29 @@
         <div id="dropResult" class="muted" style="text-align:center;"></div>
       </div>
 
-      <div class="cases-header">
-        <span>Кейсы</span>
-        <span class="badge-new">NEW</span>
+      <div class="cases-head">
+        <div style="font-size:20px;font-weight:900;">Кейсы</div>
+        <span class="badge-x">X-COINS + ЭМОДЗИ</span>
       </div>
       <div class="cases-grid" id="casesGrid"></div>
     </section>
 
-    <!-- АПГРЕЙДЕР -->
     <section id="tab-upgrade" class="section">
       <div class="upg-top">
-        <div style="font-size:24px;font-weight:900;">Апгрейдер</div>
-        <div class="toggle-wrap">
+        <div style="font-size:22px;font-weight:900;">Апгрейдер</div>
+        <div style="display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted);font-weight:700;">
           <div class="switch" id="fastSwitch" onclick="toggleFast()"></div>
           <span>Быстро</span>
         </div>
       </div>
 
       <div class="wheel-stage">
-        <div class="upg-wheel-outer">
-          <div class="upg-pointer"></div>
-          <div class="upg-wheel-fill" id="upgWheelFill">
-            <div class="upg-lbl">ШАНС</div>
+        <div class="wheel-outer">
+          <div class="wheel-pointer"></div>
+          <div class="wheel-fill" id="upgWheelFill">
+            <div class="wheel-inner">
+              <div style="font-size:32px;font-weight:900;" id="upgPct">—</div>
+              <div class="muted" style="letter-spacing:2px;font-weight:800;">ШАНС</div>
             </div>
           </div>
         </div>
@@ -780,15 +447,15 @@
 
       <div class="upg-slots">
         <div class="upg-slot" onclick="openPickItemModal()">
-          <div class="upg-slot-tabs" onclick="event.stopPropagation()">
-            <button id="srcInvBtn" class="active" onclick="setSrcMode('inv')">Инвентарь</button>
+          <div class="slot-tabs" onclick="event.stopPropagation()">
+            <button id="srcInvBtn" class="active" onclick="setSrcMode('inv')">Инв.</button>
             <button id="srcBalBtn" onclick="setSrcMode('bal')">Баланс</button>
           </div>
           <div id="upgFromContent"></div>
         </div>
-        <div style="display:grid;place-items:center;font-size:22px;font-weight:900;color:var(--muted);">›</div>
+        <div style="display:grid;place-items:center;font-size:22px;font-weight:900;color:var(--cyan);">›</div>
         <div class="upg-slot" onclick="openPickTargetModal()">
-          <div class="muted" style="font-weight:800;font-size:11px;letter-spacing:1px;">ЦЕЛЬ</div>
+          <div class="muted" style="font-weight:800;font-size:11px;">ЦЕЛЬ</div>
           <div id="upgToContent"></div>
         </div>
       </div>
@@ -805,92 +472,73 @@
       </div>
     </section>
 
-    <!-- БЕСПЛАТНО -->
     <section id="tab-free" class="section">
       <div class="card">
-        <div class="free-hero">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;">
           <div>
-            <div style="color:var(--green);font-size:11px;font-weight:800;letter-spacing:0.6px;">БЛИЖАЙШЕЕ БЕСПЛАТНОЕ</div>
-            <div style="font-size:21px;font-weight:900;margin-top:2px;">Бесплатный кейс</div>
-            <div class="muted" style="margin-top:4px;">Откроется через:</div>
+            <div style="color:var(--green);font-size:11px;font-weight:900;">БЕСПЛАТНЫЙ ДРОП</div>
+            <div style="font-size:20px;font-weight:900;">Бесплатный кейс</div>
             <div class="timer-row">
               <div class="timer-box" id="tH">00</div>
               <div class="timer-box" id="tM">00</div>
               <div class="timer-box" id="tS">00</div>
             </div>
           </div>
-          <div style="font-size:66px;line-height:1;">🎁</div>
+          <div style="font-size:62px;">🎁</div>
         </div>
-        <button class="btn dark" id="freeCaseBtn" onclick="claimFreeCase()">Забрать бесплатный кейс</button>
+        <button class="btn cyan" id="freeCaseBtn" onclick="claimFreeCase()">Забрать бесплатный кейс</button>
       </div>
 
-      <div class="muted" style="font-weight:800;letter-spacing:0.8px;margin:12px 0 8px;">РОЗЫГРЫШИ</div>
-      <div class="giveaway-grid">
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;">
+          <div>
+            <div style="font-weight:900;font-size:16px;">🎡 Колесо недели</div>
+            <div class="muted">Спин за 100 X — шанс на X-коины или редкий эмодзи</div>
+          </div>
+          <button class="btn dark" style="width:auto;padding:9px 14px;" onclick="spinWheel()">Крутить</button>
+        </div>
+      </div>
+
+      <div class="gw-grid">
         <div class="gw-card">
           <div class="muted" style="font-weight:800;">ДНЕВНОЙ</div>
-          <div style="font-size:48px;margin:8px 0;">🐉</div>
+          <div style="font-size:44px;margin:6px 0;">🐉</div>
           <div style="font-weight:900;">Dragon Cannelloni</div>
-          <div style="color:var(--gold);font-weight:800;margin:4px 0;">1 071 X</div>
-          <div class="muted">200 участников</div>
+          <div style="color:var(--gold);font-weight:800;">1 071 X</div>
         </div>
         <div class="gw-card">
           <div class="muted" style="font-weight:800;">НЕДЕЛЬНЫЙ</div>
-          <div style="font-size:48px;margin:8px 0;">🦉</div>
+          <div style="font-size:44px;margin:6px 0;">🦉</div>
           <div style="font-weight:900;">Meowl</div>
-          <div style="color:var(--gold);font-weight:800;margin:4px 0;">18 739 X</div>
-          <div class="muted">142 участника</div>
+          <div style="color:var(--gold);font-weight:800;">18 739 X</div>
         </div>
       </div>
 
-      <div class="muted" style="font-weight:800;letter-spacing:0.8px;margin:12px 0 8px;">ЕЩЁ БЕСПЛАТНОЕ</div>
       <div id="questsWrap"></div>
     </section>
 
-    <!-- ПРОФИЛЬ -->
     <section id="tab-profile" class="section">
-      <div class="page-title">Профиль</div>
       <div class="card">
         <div class="profile-head">
-          <div class="avatar" id="profAvatar">P</div>
+          <div class="avatar" id="profAvatar">X</div>
           <div>
             <div style="font-size:20px;font-weight:900;" id="profName">@Player</div>
-            <div class="muted" style="display:flex;align-items:center;gap:8px;margin-top:4px;">
-              <span>ID <b id="profId">BRX9420</b></span>
-              <button class="btn dark" style="width:auto;padding:4px 8px;font-size:11px;" onclick="copyId()">Копир.</button>
-            </div>
+            <div class="muted">ID <b id="profId">BRX-2026</b></div>
           </div>
         </div>
-        <div class="profile-bal-row">
-          <div>
-            <div class="muted">Баланс</div>
-            <div style="font-size:18px;font-weight:900;display:flex;align-items:center;gap:5px;">
-              <span class="coin-icon">X</span><span id="profBal">500</span>
-            </div>
-          </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
           <button class="btn dark" onclick="sellAll()">Продать всё</button>
-          <button class="btn" onclick="quickTopup()">Пополнить</button>
+          <button class="btn" onclick="quickTopup()">+250 X</button>
         </div>
       </div>
 
       <div class="best-drop" id="bestDropBox"></div>
 
       <div class="stats-grid">
-        <div class="stat-card">
-          <div class="stat-emoji">🧰</div>
-          <div><div class="stat-val" id="stOpened">0</div><div class="muted">кейсов открыто</div></div>
-        </div>
-        <div class="stat-card">
-          <div class="stat-emoji">⚡</div>
-          <div><div class="stat-val" id="stUpgrades">0</div><div class="muted">апгрейдов</div></div>
-        </div>
-        <div class="stat-card">
-          <div class="stat-emoji">🎲</div>
-          <div><div class="stat-val" id="stCoinsWon">0</div><div class="muted">X с кейсов</div></div>
-        </div>
-        <div class="stat-card">
-          <div class="stat-emoji">💎</div>
-          <div><div class="stat-val" id="stInvVal">0</div><div class="muted">стоимость инв.</div></div>
-        </div>
+        <div class="stat-card"><div style="font-size:26px;">🧰</div><div><div style="font-size:19px;font-weight:900;" id="stOpened">0</div><div class="muted">кейсов</div></div></div>
+        <div class="stat-card"><div style="font-size:26px;">⚡</div><div><div style="font-size:19px;font-weight:900;" id="stUpgrades">0</div><div class="muted">апгрейдов</div></div></div>
+        <div class="stat-card"><div style="font-size:26px;">🪙</div><div><div style="font-size:19px;font-weight:900;" id="stCoinsWon">0</div><div class="muted">X с кейсов</div></div></div>
+        <div class="stat-card"><div style="font-size:26px;">💎</div><div><div style="font-size:19px;font-weight:900;" id="stInvVal">0</div><div class="muted">инвентарь X</div></div></div>
       </div>
 
       <div class="seg-tabs">
@@ -901,7 +549,6 @@
     </section>
   </main>
 
-  <!-- МОДАЛКА КЕЙСА -->
   <div class="modal" id="caseModal" onclick="if(event.target===this) closeModal('caseModal')">
     <div class="modal-box">
       <div style="display:flex;justify-content:space-between;align-items:center;">
@@ -910,11 +557,10 @@
       </div>
       <div class="muted" id="mCaseMeta" style="margin-top:4px;"></div>
       <div class="pool-grid" id="mCasePool"></div>
-      <button class="btn" id="mCaseOpenBtn">Открыть</button>
+      <button class="btn cyan" id="mCaseOpenBtn">Открыть</button>
     </div>
   </div>
 
-  <!-- МОДАЛКА ВЫБОРА ДЛЯ АПГРЕЙДЕРА -->
   <div class="modal" id="pickModal" onclick="if(event.target===this) closeModal('pickModal')">
     <div class="modal-box">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
@@ -926,76 +572,76 @@
   </div>
 
   <nav class="bottom-nav">
-    <button class="nav-btn active" data-tab="cases" onclick="switchTab('cases', this)"><span class="ico">🧰</span>Кейсы</button>
-    <button class="nav-btn" data-tab="upgrade" onclick="switchTab('upgrade', this)"><span class="ico">⏫</span>Апгрейд</button>
-    <button class="nav-btn" data-tab="free" onclick="switchTab('free', this)"><span class="ico">🎁</span>Бесплатно</button>
-    <button class="nav-btn" data-tab="profile" onclick="switchTab('profile', this)"><span class="ico">👤</span>Профиль</button>
+    <button class="nav-btn active" data-tab="cases" onclick="switchTab('cases', this)"><span style="font-size:19px;">🧰</span>Кейсы</button>
+    <button class="nav-btn" data-tab="upgrade" onclick="switchTab('upgrade', this)"><span style="font-size:19px;">⏫</span>Апгрейд</button>
+    <button class="nav-btn" data-tab="free" onclick="switchTab('free', this)"><span style="font-size:19px;">🎁</span>Бесплатно</button>
+    <button class="nav-btn" data-tab="profile" onclick="switchTab('profile', this)"><span style="font-size:19px;">👤</span>Профиль</button>
   </nav>
 
   <script>
-    const SAVE_KEY = 'brainrot_x_emoji_v1';
+    const SAVE_KEY = 'brainrot_x_v4';
 
     const CASES = [
       {
-        id: 'noob', name: 'Нубик кейс', badge: 'ОСТАЛОСЬ 721 из 750', emoji: '🍕', price: 100, maxDrop: 'до 320 X',
+        id: 'noob', name: 'Нубик кейс', ribbon: 'БРЕНРОТЫ + X-КОИНЫ', emoji: '🍕', price: 100,
         drops: [
-          { type: 'item', emoji: '🍕', name: 'Noobini Pizzanini', value: 85, weight: 25 },
-          { type: 'item', emoji: '🌵', name: 'Lirilì Larilà', value: 115, weight: 20 },
-          { type: 'item', emoji: '🌳', name: 'Brr Brr Patapim', value: 190, weight: 15 },
-          { type: 'item', emoji: '🐊', name: 'Bombardiro Crocodilo', value: 320, weight: 10 },
-          { type: 'coins', emoji: '🪙', name: '+75 X-коинов', coins: 75, value: 75, weight: 18 },
-          { type: 'coins', emoji: '💰', name: '+180 X-коинов', coins: 180, value: 180, weight: 12 }
+          { type: 'item', emoji: '🍕', name: 'Noobini Pizzanini', value: 85, weight: 24 },
+          { type: 'item', emoji: '🌵', name: 'Lirilì Larilà', value: 120, weight: 20 },
+          { type: 'item', emoji: '🌳', name: 'Brr Brr Patapim', value: 195, weight: 15 },
+          { type: 'item', emoji: '🐊', name: 'Bombardiro Crocodilo', value: 330, weight: 10 },
+          { type: 'coins', emoji: '🪙', name: '+80 X-коинов', coins: 80, value: 80, weight: 18 },
+          { type: 'coins', emoji: '💰', name: '+200 X-коинов', coins: 200, value: 200, weight: 13 }
         ]
       },
       {
-        id: 'ice', name: 'Ледяной', badge: 'ОСТАЛОСЬ 482 из 500', emoji: '🧊', price: 250, maxDrop: 'до 680 X',
+        id: 'ice', name: 'Ледяной', ribbon: 'CRYO DROP', emoji: '🧊', price: 250,
         drops: [
-          { type: 'item', emoji: '🥶', name: 'Frost Sigma', value: 230, weight: 30 },
-          { type: 'item', emoji: '❄️', name: 'Glacier Brain', value: 390, weight: 24 },
-          { type: 'item', emoji: '🐧', name: 'Cryo Titan', value: 680, weight: 14 },
-          { type: 'coins', emoji: '🪙', name: '+200 X-коинов', coins: 200, value: 200, weight: 18 },
-          { type: 'coins', emoji: '💰', name: '+450 X-коинов', coins: 450, value: 450, weight: 14 }
+          { type: 'item', emoji: '🥶', name: 'Frost Sigma', value: 240, weight: 30 },
+          { type: 'item', emoji: '❄️', name: 'Glacier Brain', value: 410, weight: 22 },
+          { type: 'item', emoji: '🐧', name: 'Cryo Titan', value: 700, weight: 14 },
+          { type: 'coins', emoji: '🪙', name: '+220 X-коинов', coins: 220, value: 220, weight: 20 },
+          { type: 'coins', emoji: '💰', name: '+480 X-коинов', coins: 480, value: 480, weight: 14 }
         ]
       },
       {
-        id: 'aqua', name: 'Аква', badge: 'ХИТ НЕДЕЛИ', emoji: '🌊', price: 500, maxDrop: 'до 1 280 X',
+        id: 'aqua', name: 'Аква', ribbon: 'WAVE X', emoji: '🌊', price: 500,
         drops: [
-          { type: 'item', emoji: '🦈', name: 'Tralalero Tralala', value: 480, weight: 30 },
-          { type: 'item', emoji: '🐙', name: 'Coral Rizz', value: 740, weight: 22 },
-          { type: 'item', emoji: '🐳', name: 'Abyss Lord', value: 1280, weight: 14 },
-          { type: 'coins', emoji: '🪙', name: '+400 X-коинов', coins: 400, value: 400, weight: 20 },
-          { type: 'coins', emoji: '💰', name: '+950 X-коинов', coins: 950, value: 950, weight: 14 }
+          { type: 'item', emoji: '🦈', name: 'Tralalero Tralala', value: 500, weight: 30 },
+          { type: 'item', emoji: '🐙', name: 'Coral Rizz', value: 780, weight: 22 },
+          { type: 'item', emoji: '🐳', name: 'Abyss Lord', value: 1320, weight: 14 },
+          { type: 'coins', emoji: '🪙', name: '+420 X-коинов', coins: 420, value: 420, weight: 20 },
+          { type: 'coins', emoji: '💰', name: '+980 X-коинов', coins: 980, value: 980, weight: 14 }
         ]
       },
       {
-        id: 'baf', name: 'Баф', badge: 'ЛИМИТИРОВАННЫЙ', emoji: '👑', price: 1000, maxDrop: 'до 2 450 X',
+        id: 'baf', name: 'Баф', ribbon: 'HYPER X', emoji: '👑', price: 1000,
         drops: [
-          { type: 'item', emoji: '🌮', name: 'Sammyni Fattini', value: 980, weight: 30 },
-          { type: 'item', emoji: '🐵', name: 'Chimpanzini Bananini', value: 1490, weight: 22 },
-          { type: 'item', emoji: '🏆', name: 'Gold Core', value: 2450, weight: 14 },
-          { type: 'coins', emoji: '🪙', name: '+850 X-коинов', coins: 850, value: 850, weight: 20 },
-          { type: 'coins', emoji: '💰', name: '+1900 X-коинов', coins: 1900, value: 1900, weight: 14 }
+          { type: 'item', emoji: '🌮', name: 'Sammyni Fattini', value: 1020, weight: 30 },
+          { type: 'item', emoji: '🐵', name: 'Chimpanzini Bananini', value: 1550, weight: 22 },
+          { type: 'item', emoji: '🏆', name: 'Gold Core', value: 2500, weight: 14 },
+          { type: 'coins', emoji: '🪙', name: '+900 X-коинов', coins: 900, value: 900, weight: 20 },
+          { type: 'coins', emoji: '💰', name: '+2000 X-коинов', coins: 2000, value: 2000, weight: 14 }
         ]
       },
       {
-        id: 'dragon', name: 'Дракон', badge: 'ЛЕГЕНДАРНЫЙ', emoji: '🐉', price: 2500, maxDrop: 'до 6 400 X',
+        id: 'dragon', name: 'Дракон', ribbon: 'ULTRA LEGEND', emoji: '🐉', price: 2500,
         drops: [
-          { type: 'item', emoji: '🐉', name: 'Dragon Cannelloni', value: 2350, weight: 30 },
-          { type: 'item', emoji: '🦉', name: 'Meowl', value: 3650, weight: 22 },
-          { type: 'item', emoji: '🔥', name: 'X Sovereign', value: 6400, weight: 12 },
-          { type: 'coins', emoji: '🪙', name: '+2200 X-коинов', coins: 2200, value: 2200, weight: 20 },
-          { type: 'coins', emoji: '💰', name: '+5000 X-коинов', coins: 5000, value: 5000, weight: 16 }
+          { type: 'item', emoji: '🐉', name: 'Dragon Cannelloni', value: 2450, weight: 30 },
+          { type: 'item', emoji: '🦉', name: 'Meowl', value: 3800, weight: 22 },
+          { type: 'item', emoji: '🔥', name: 'X Sovereign', value: 6600, weight: 12 },
+          { type: 'coins', emoji: '🪙', name: '+2300 X-коинов', coins: 2300, value: 2300, weight: 20 },
+          { type: 'coins', emoji: '💰', name: '+5200 X-коинов', coins: 5200, value: 5200, weight: 16 }
         ]
       }
     ];
 
     const TARGETS = [
-      { id: 't1', emoji: '🥶', name: 'Frost Sigma', value: 230 },
-      { id: 't2', emoji: '🦈', name: 'Tralalero Tralala', value: 480 },
-      { id: 't3', emoji: '🌮', name: 'Sammyni Fattini', value: 980 },
-      { id: 't4', emoji: '🐉', name: 'Dragon Cannelloni', value: 2350 },
-      { id: 't5', emoji: '🦉', name: 'Meowl', value: 3650 },
-      { id: 't6', emoji: '🔥', name: 'X Sovereign', value: 6400 }
+      { id: 't1', emoji: '🥶', name: 'Frost Sigma', value: 240 },
+      { id: 't2', emoji: '🦈', name: 'Tralalero Tralala', value: 500 },
+      { id: 't3', emoji: '🌮', name: 'Sammyni Fattini', value: 1020 },
+      { id: 't4', emoji: '🐉', name: 'Dragon Cannelloni', value: 2450 },
+      { id: 't5', emoji: '🦉', name: 'Meowl', value: 3800 },
+      { id: 't6', emoji: '🔥', name: 'X Sovereign', value: 6600 }
     ];
 
     const QUESTS = [
@@ -1006,38 +652,25 @@
 
     function defaultState() {
       return {
-        balance: 500,
-        opened: 0,
-        upgrades: 0,
-        coinsWon: 0,
-        lastFreeAt: 0,
+        balance: 500, opened: 0, upgrades: 0, coinsWon: 0, lastFreeAt: 0,
         claimedQuests: [],
-        inventory: [
-          { uid: 'start-1', emoji: '🌮', name: 'Sammyni Fattini', value: 120, source: 'стартовый дроп' }
-        ],
+        inventory: [{ uid: 'init-1', emoji: '🍕', name: 'Noobini Pizzanini', value: 120, source: 'старт' }],
         history: []
       };
     }
 
     let state = loadState();
-    let isSpinning = false;
-    let fastMode = false;
-    let srcMode = 'inv';
+    let isSpinning = false, fastMode = false, srcMode = 'inv', profileTab = 'inv', wheelDeg = 0;
     let selectedInvUid = state.inventory[0]?.uid || null;
     let selectedTargetId = TARGETS[1].id;
-    let profileTab = 'inv';
-    let wheelDeg = 0;
 
     function loadState() {
       try {
         const raw = localStorage.getItem(SAVE_KEY);
-        if (!raw) return defaultState();
-        return { ...defaultState(), ...JSON.parse(raw) };
+        return raw ? { ...defaultState(), ...JSON.parse(raw) } : defaultState();
       } catch { return defaultState(); }
     }
-    function saveState() {
-      try { localStorage.setItem(SAVE_KEY, JSON.stringify(state)); } catch {}
-    }
+    function saveState() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(state)); } catch {} }
 
     function showToast(msg) {
       const el = document.getElementById('toast');
@@ -1049,7 +682,7 @@
 
     function spawnConfetti() {
       const wrap = document.getElementById('confetti');
-      const cols = ['#3b82f6', '#22d3ee', '#f5b942', '#22c55e', '#f43f5e'];
+      const cols = ['#22d3ee', '#3b82f6', '#fbbf24', '#22c55e', '#f43f5e'];
       for (let i = 0; i < 26; i++) {
         const p = document.createElement('i');
         p.style.left = Math.random() * 100 + '%';
@@ -1068,26 +701,24 @@
       renderAll();
     }
 
-    function quickTopup() {
-      state.balance += 250;
-      saveState();
-      showToast('+250 X начислено');
-      renderAll();
-    }
+    function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+    function quickTopup() { state.balance += 250; saveState(); showToast('+250 X'); renderAll(); }
 
-    function closeModal(id) {
-      document.getElementById(id).classList.remove('open');
+    function pickWeighted(drops) {
+      const total = drops.reduce((s, d) => s + d.weight, 0);
+      let r = Math.random() * total;
+      for (const d of drops) { r -= d.weight; if (r <= 0) return d; }
+      return drops[0];
     }
 
     function renderCases() {
       document.getElementById('casesGrid').innerHTML = CASES.map(c => `
         <div class="case-card" onclick="openCaseModal('${c.id}')">
-          <div class="case-banner">${c.badge}</div>
-          <div class="case-emoji-box">${c.emoji}</div>
+          <div class="case-ribbon">${c.ribbon}</div>
+          <div class="case-emoji">${c.emoji}</div>
           <div class="case-body">
             <div class="case-name">${c.name}</div>
-            <div class="case-sub">${c.maxDrop}</div>
-            <div class="case-price-btn"><span class="coin-icon">X</span>${c.price}</div>
+            <div class="case-price"><span class="x-coin">X</span>${c.price}</div>
           </div>
         </div>
       `).join('');
@@ -1096,58 +727,16 @@
     function openCaseModal(id) {
       const c = CASES.find(x => x.id === id);
       if (!c) return;
-      document.getElementById('mCaseTitle').textContent = `${c.emoji} ${c.name}`;
-      document.getElementById('mCaseMeta').textContent = `Цена: ${c.price} X · Внутри брейнроты и X-коины`;
+      document.getElementById('mCaseTitle').textContent = `${c.emoji} ${c.name}`; document.getElementById('mCaseMeta').textContent = `Цена: ${c.price} X · Внутри эмодзи-брейнроты и X-коины`;
       document.getElementById('mCasePool').innerHTML = c.drops.map(d => `
         <div class="pool-item ${d.type === 'coins' ? 'coins' : ''}">
           <div style="font-size:32px;">${d.emoji}</div>
           <div style="font-weight:800;font-size:12px;margin-top:4px;">${d.name}</div>
-          <div class="muted">${d.type === 'coins' ? '+' + d.coins + ' X' : d.value + ' X'} · ${d.weight}%</div>
+          <div class="muted">${d.type === 'coins' ? '+' + d.coins + ' X' : d.value + ' X'} ·${d.weight}%</div>
         </div>
       `).join('');
       const btn = document.getElementById('mCaseOpenBtn');
-      btn.textContent = `Открыть за ${c.price} X`;
-      btn.disabled = isSpinning || state.balance < c.price;
-      btn.onclick = () => { closeModal('caseModal'); openCase(c.id, false); };
-      document.getElementById('caseModal').classList.add('open');
-    }
-
-    function pickWeighted(drops) {
-      const total = drops.reduce((s, d) => s + d.weight, 0);
-      let r = Math.random() * total;
-      for (const d of drops) {
-        r -= d.weight;
-        if (r <= 0) return d;
-      }
-      return drops[0];
-    }
-
-    function openCase(id, isFree = false) {
-      if (isSpinning) return;
-      const c = CASES.find(x => x.id === id) || CASES[0];
-      if (!isFree) {
-        if (state.balance < c.price) return showToast('Недостаточно X');
-        state.balance -= c.price;
-      }
-      isSpinning = true;
-      const drop = pickWeighted(c.drops);
-      const isCoins = drop.type === 'coins';
-      if (isCoins) {
-        state.balance += drop.coins;
-        state.coinsWon += drop.coins;
-      } else {
-        const obj = {
-          uid: 'it-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
-          emoji: drop.emoji,
-          name: drop.name,
-          value: drop.value,
-          source: c.name
-        };
-        state.inventory.unshift(obj);
-        selectedInvUid = obj.uid;
-      }
-      state.opened += 1;
-      state.history.unshift(`${drop.emoji} ${drop.name} (${c.name})`);
+      btn.textContent = `Открыть за ${c.price} X`; btn.disabled = isSpinning \vert{}\vert{} state.balance < c.price; btn.onclick = () => { closeModal('caseModal'); openCase(c.id, false); }; document.getElementById('caseModal').classList.add('open'); }  function openCase(id, isFree = false) { if (isSpinning) return; const c = CASES.find(x => x.id === id) \vert{}\vert{} CASES[0]; if (!isFree) { if (state.balance < c.price) return showToast('Недостаточно X'); state.balance -= c.price; } isSpinning = true; const drop = pickWeighted(c.drops); const isCoins = drop.type === 'coins'; if (isCoins) { state.balance += drop.coins; state.coinsWon += drop.coins; } else { const obj = { uid: 'it-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6), emoji: drop.emoji, name: drop.name, value: drop.value, source: c.name }; state.inventory.unshift(obj); selectedInvUid = obj.uid; } state.opened += 1; state.history.unshift(`${drop.emoji} ${drop.name} (${c.name})`);
       if (state.history.length > 25) state.history.pop();
       saveState();
 
@@ -1155,7 +744,7 @@
       const track = document.getElementById('rouletteTrack');
       const status = document.getElementById('spinnerStatus');
       const res = document.getElementById('dropResult');
-      document.getElementById('spinnerTitle').textContent = `${c.emoji} ${c.name}`;
+      document.getElementById('spinnerTitle').textContent = `${c.emoji}${c.name}`;
       card.style.display = 'block';
       status.textContent = 'Крутим...';
       res.textContent = '';
@@ -1165,54 +754,39 @@
       track.style.transition = 'none';
       track.style.transform = 'translateX(0px)';
       track.innerHTML = slots.map(s => `
-        <div class="reel-item">
-          <div class="reel-emoji">${s.emoji}</div>
+        <div class="reel-item ${s.type === 'coins' ? 'coins' : ''}">
+          <div style="font-size:34px;">${s.emoji}</div>
           <div class="reel-name">${s.name}</div>
         </div>
       `).join('');
 
       renderAll();
-      requestAnimationFrame(() => {
-        requestAnimationFrame(() => {
-          const offset = (track.parentElement.clientWidth / 2) - 46;
-          const x = Math.max(0, winIdx * 100 - offset);
-          track.style.transition = 'transform 2.8s cubic-bezier(0.12, 0.84, 0.18, 1)';
-          track.style.transform = `translateX(-${x}px)`;
-        });
-      });
+      requestAnimationFrame(() => requestAnimationFrame(() => {
+        const offset = (track.parentElement.clientWidth / 2) - 46;
+        const x = Math.max(0, winIdx * 100 - offset);
+        track.style.transition = 'transform 2.6s cubic-bezier(0.12, 0.84, 0.18, 1)';
+        track.style.transform = `translateX(-${x}px)`;
+      }));
 
       setTimeout(() => {
         isSpinning = false;
         status.textContent = 'Готово!';
         res.innerHTML = isCoins
           ? `Выпало: <b style="color:var(--gold)">${drop.emoji} +${drop.coins} X-коинов</b>`
-          : `Выпал: <b style="color:var(--cyan)">${drop.emoji} ${drop.name}</b> (${drop.value} X)`;
-        spawnConfetti();
-        showToast(isCoins ? `+${drop.coins} X` : drop.name);
+          : `Выпал: <b style="color:var(--cyan)">${drop.emoji}${drop.name}</b> (${drop.value} X)`; spawnConfetti(); showToast(isCoins ? `+${drop.coins} X` : drop.name);
         renderAll();
-      }, 2900);
+      }, 2700);
     }
 
-    /* Апгрейдер */
-    function toggleFast() {
-      fastMode = !fastMode;
-      document.getElementById('fastSwitch').classList.toggle('on', fastMode);
-    }
-    function setSrcMode(mode) {
-      srcMode = mode;
-      document.getElementById('srcInvBtn').classList.toggle('active', mode === 'inv');
-      document.getElementById('srcBalBtn').classList.toggle('active', mode === 'bal');
-      renderUpgrade();
-    }
+    function toggleFast() { fastMode = !fastMode; document.getElementById('fastSwitch').classList.toggle('on', fastMode); }
+    function setSrcMode(m) { srcMode = m; document.getElementById('srcInvBtn').classList.toggle('active', m === 'inv'); document.getElementById('srcBalBtn').classList.toggle('active', m === 'bal'); renderUpgrade(); }
     function getFromValue() {
       if (srcMode === 'bal') return Math.max(50, Math.min(state.balance, 500));
       const it = state.inventory.find(x => x.uid === selectedInvUid) || state.inventory[0];
       return it ? it.value : 0;
     }
-    function getChance(fromV, toV) {
-      if (!fromV || !toV) return 0;
-      return Math.max(5, Math.min(85, Math.round((fromV / toV) * 0.85 * 100)));
-    }
+    function getChance(fromV, toV) { return (!fromV || !toV) ? 0 : Math.max(5, Math.min(85, Math.round((fromV / toV) * 0.85 * 100))); }
+
     function renderUpgrade() {
       const fromEl = document.getElementById('upgFromContent');
       const toEl = document.getElementById('upgToContent');
@@ -1220,62 +794,53 @@
       const fromV = getFromValue();
 
       if (srcMode === 'bal') {
-        fromEl.innerHTML = `<div class="slot-emoji">🪙</div><div style="font-weight:800;font-size:12px;">Ставка ${fromV} X</div>`;
+        fromEl.innerHTML = `<div style="font-size:38px;">🪙</div><div style="font-weight:800;font-size:12px;">Ставка ${fromV} X</div>`;
       } else {
         const it = state.inventory.find(x => x.uid === selectedInvUid) || state.inventory[0];
-        if (it) {
-          selectedInvUid = it.uid;
-          fromEl.innerHTML = `<div class="slot-emoji">${it.emoji}</div><div style="font-weight:800;font-size:12px;">${it.name}</div><div class="muted">${it.value} X</div>`;
-        } else {
-          fromEl.innerHTML = `<div class="slot-emoji">➕</div><div class="muted">Нет предметов</div>`;
-        }
+        if (it) { selectedInvUid = it.uid; fromEl.innerHTML = `<div style="font-size:38px;">${it.emoji}</div><div style="font-weight:800;font-size:12px;">${it.name}</div><div class="muted">${it.value} X</div>`; }
+        else { fromEl.innerHTML = `<div style="font-size:34px;">➕</div><div class="muted">Нет предметов</div>`; }
       }
-      toEl.innerHTML = `<div class="slot-emoji">${target.emoji}</div><div style="font-weight:800;font-size:12px;">${target.name}</div><div class="muted">${target.value} X</div>`;
+      toEl.innerHTML = `<div style="font-size:38px;">${target.emoji}</div><div style="font-weight:800;font-size:12px;">${target.name}</div><div class="muted">${target.value} X</div>`;
 
       const pct = getChance(fromV, target.value);
       document.getElementById('upgPct').textContent = pct ? pct + '%' : '—';
       document.getElementById('upgWheelFill').style.setProperty('--pct', pct + '%');
       document.getElementById('upgBtn').disabled = isSpinning || !fromV || (srcMode === 'bal' && state.balance < fromV);
     }
+
     function openPickItemModal() {
-      if (srcMode === 'bal') return showToast('Используется баланс');
+      if (srcMode === 'bal') return showToast('Режим баланса');
       if (!state.inventory.length) return showToast('Инвентарь пуст');
       document.getElementById('pickModalTitle').textContent = 'Выбрать из инвентаря';
       document.getElementById('pickModalGrid').innerHTML = state.inventory.map(it => `
         <div class="pool-item" style="cursor:pointer;" onclick="selectedInvUid='${it.uid}';closeModal('pickModal');renderUpgrade();">
-          <div style="font-size:32px;">${it.emoji}</div>
-          <div style="font-weight:800;font-size:12px;">${it.name}</div>
-          <div class="muted">${it.value} X</div>
+          <div style="font-size:32px;">${it.emoji}</div><div style="font-weight:800;font-size:12px;">${it.name}</div><div class="muted">${it.value} X</div>
         </div>
       `).join('');
       document.getElementById('pickModal').classList.add('open');
     }
+
     function openPickTargetModal() {
       document.getElementById('pickModalTitle').textContent = 'Выбрать цель';
       document.getElementById('pickModalGrid').innerHTML = TARGETS.map(t => `
         <div class="pool-item" style="cursor:pointer;" onclick="selectedTargetId='${t.id}';closeModal('pickModal');renderUpgrade();">
-          <div style="font-size:32px;">${t.emoji}</div>
-          <div style="font-weight:800;font-size:12px;">${t.name}</div>
-          <div class="muted">${t.value} X</div>
+          <div style="font-size:32px;">${t.emoji}</div><div style="font-weight:800;font-size:12px;">${t.name}</div><div class="muted">${t.value} X</div>
         </div>
       `).join('');
       document.getElementById('pickModal').classList.add('open');
     }
+
     function applyMult(m) {
-      const fromV = getFromValue();
-      if (!fromV) return;
-      const desired = fromV * m;
-      const best = TARGETS.reduce((a, b) => Math.abs(b.value - desired) < Math.abs(a.value - desired) ? b : a);
-      selectedTargetId = best.id;
+      const fromV = getFromValue(); if (!fromV) return;
+      selectedTargetId = TARGETS.reduce((a, b) => Math.abs(b.value - fromV * m) < Math.abs(a.value - fromV * m) ? b : a).id;
       renderUpgrade();
     }
     function applyChance(p) {
-      const fromV = getFromValue();
-      if (!fromV) return;
-      const best = TARGETS.reduce((a, b) => Math.abs(getChance(fromV, b.value) - p) < Math.abs(getChance(fromV, a.value) - p) ? b : a);
-      selectedTargetId = best.id;
+      const fromV = getFromValue(); if (!fromV) return;
+      selectedTargetId = TARGETS.reduce((a, b) => Math.abs(getChance(fromV, b.value) - p) < Math.abs(getChance(fromV, a.value) - p) ? b : a).id;
       renderUpgrade();
     }
+
     function runUpgrade() {
       if (isSpinning) return;
       const target = TARGETS.find(t => t.id === selectedTargetId);
@@ -1299,34 +864,31 @@
       const fill = document.getElementById('upgWheelFill');
       const landPct = win ? Math.random() * Math.max(1, pct - 2) : pct + Math.random() * Math.max(1, 98 - pct);
       wheelDeg += (fastMode ? 360 : 1080) + (360 - (landPct / 100) * 360);
-      fill.style.transition = fastMode ? 'transform 0.55s ease-out' : 'transform 2.2s cubic-bezier(0.14, 0.88, 0.2, 1)';
-      fill.style.transform = `rotate(${wheelDeg}deg)`;
-
-      if (win) {
-        const wonObj = { uid: 'upg-' + Date.now(), emoji: target.emoji, name: target.name, value: target.value, source: 'из апгрейда' };
-        if (invIdx >= 0) state.inventory[invIdx] = wonObj;
-        else state.inventory.unshift(wonObj);
-        selectedInvUid = wonObj.uid;
-        state.history.unshift(`✅ Апгрейд: ${target.emoji} ${target.name}`);
-      } else {
-        if (invIdx >= 0) state.inventory.splice(invIdx, 1);
-        state.history.unshift(`❌ Апгрейд не прошёл (${target.name})`);
+      fill.style.transition = fastMode ? 'transform 0.55s ease-out' : 'transform 2.1s cubic-bezier(0.14, 0.88, 0.2, 1)';
+      fill.style.transform = `rotate(${wheelDeg}deg)`;  if (win) { const won = { uid: 'upg-' + Date.now(), emoji: target.emoji, name: target.name, value: target.value, source: 'апгрейд' }; if (invIdx >= 0) state.inventory[invIdx] = won; else state.inventory.unshift(won); selectedInvUid = won.uid; state.history.unshift(`✅ Апгрейд: ${target.emoji} ${target.name}`); } else { if (invIdx >= 0) state.inventory.splice(invIdx, 1); state.history.unshift(`❌ Апгрейд не прошёл (${target.name})`);
       }
       saveState();
 
       setTimeout(() => {
         isSpinning = false;
-        if (win) {
-          spawnConfetti();
-          showToast(`Успех! ${target.emoji} ${target.name}`);
-        } else {
-          showToast('Неудача — попробуй ещё раз');
-        }
+        if (win) { spawnConfetti(); showToast(`Успех! ${target.emoji}${target.name}`); }
+        else showToast('Неудача');
         renderAll();
-      }, fastMode ? 600 : 2250);
+      }, fastMode ? 600 : 2150);
     }
 
-    /* Бесплатно */
+    function spinWheel() {
+      if (isSpinning) return;
+      if (state.balance < 100) return showToast('Нужно 100 X');
+      state.balance -= 100;
+      const prizes = [0, 50, 150, 250, 500, 1000];
+      const win = prizes[Math.floor(Math.random() * prizes.length)];
+      state.balance += win;
+      state.coinsWon += win;
+      state.history.unshift(`🎡 Колесо: +${win} X`); saveState(); if (win >= 250) spawnConfetti(); showToast(win ? `Колесо дало +${win} X!` : 'Мимо — 0 X');
+      renderAll();
+    }
+
     function claimFreeCase() {
       const cd = 60 * 60 * 1000;
       if (Date.now() - state.lastFreeAt < cd) return showToast('Ещё не готов');
@@ -1335,144 +897,78 @@
       switchTab('cases', document.querySelector('[data-tab="cases"]'));
       openCase('noob', true);
     }
+
     function renderQuests() {
       document.getElementById('questsWrap').innerHTML = QUESTS.map(q => {
-        const done = state[q.field] >= q.target;
-        const claimed = state.claimedQuests.includes(q.id);
-        return `
-          <div class="list-row">
-            <div style="display:flex;align-items:center;gap:10px;">
-              <div style="font-size:28px;">${q.emoji}</div>
-              <div>
-                <div style="font-weight:800;font-size:14px;">${q.title}</div>
-                <div class="muted">+${q.reward} X (${Math.min(state[q.field], q.target)}/${q.target})</div>
-              </div>
-            </div>
-            <button class="btn dark" style="width:auto;padding:8px 12px;" ${!done || claimed ? 'disabled' : ''} onclick="claimQuest('${q.id}', ${q.reward})">
-              ${claimed ? 'Готово' : 'Забрать'}
-            </button>
-          </div>
-        `;
-      }).join('');
-    }
-    function claimQuest(id, reward) {
-      if (state.claimedQuests.includes(id)) return;
-      state.claimedQuests.push(id);
-      state.balance += reward;
-      saveState();
-      spawnConfetti();
-      showToast(`+${reward} X`);
-      renderAll();
-    }
+        const done = state[q.field] >= q.target, claimed = state.claimedQuests.includes(q.id);
+        return `<div class="list-row"><div style="display:flex;align-items:center;gap:10px;"><div style="font-size:28px;">${q.emoji}</div><div><div style="font-weight:800;">${q.title}</div><div class="muted">+${q.reward} X (${Math.min(state[q.field], q.target)}/${q.target})</div></div></div><button class="btn dark" style="width:auto;padding:8px 12px;" ${!done || claimed ? 'disabled' : ''} onclick="claimQuest('${q.id}',${q.reward})">${claimed ? 'Готово' : 'Забрать'}</button></div>`; }).join(''); } function claimQuest(id, reward) { state.claimedQuests.push(id); state.balance += reward; saveState(); spawnConfetti(); showToast(`+${reward} X`); renderAll(); }
+
     function updateFreeTimer() {
-      const cd = 60 * 60 * 1000;
-      const left = Math.max(0, cd - (Date.now() - state.lastFreeAt));
-      const h = String(Math.floor(left / 3600000)).padStart(2, '0');
-      const m = String(Math.floor((left % 3600000) / 60000)).padStart(2, '0');
-      const s = String(Math.floor((left % 60000) / 1000)).padStart(2, '0');
-      document.getElementById('tH').textContent = h;
-      document.getElementById('tM').textContent = m;
-      document.getElementById('tS').textContent = s;
+      const left = Math.max(0, 3600000 - (Date.now() - state.lastFreeAt));
+      document.getElementById('tH').textContent = String(Math.floor(left / 3600000)).padStart(2, '0');
+      document.getElementById('tM').textContent = String(Math.floor((left % 3600000) / 60000)).padStart(2, '0');
+      document.getElementById('tS').textContent = String(Math.floor((left % 60000) / 1000)).padStart(2, '0');
       const btn = document.getElementById('freeCaseBtn');
       btn.disabled = left > 0 || isSpinning;
       btn.textContent = left > 0 ? 'Ожидание...' : 'Забрать бесплатный кейс';
     }
 
-    /* Профиль */
-    function setProfileTab(t) {
-      profileTab = t;
-      document.getElementById('segInv').classList.toggle('active', t === 'inv');
-      document.getElementById('segHist').classList.toggle('active', t === 'hist');
-      renderProfile();
-    }
-    function sellOne(uid) {
-      const i = state.inventory.findIndex(x => x.uid === uid);
-      if (i === -1) return;
-      const [it] = state.inventory.splice(i, 1);
-      const gain = Math.round(it.value * 0.7);
-      state.balance += gain;
-      saveState();
-      showToast(`Продано за ${gain} X`);
-      renderAll();
-    }
-    function sellAll() {
-      if (!state.inventory.length) return showToast('Инвентарь пуст');
-      const total = state.inventory.reduce((s, it) => s + Math.round(it.value * 0.7), 0);
-      state.inventory = [];
-      state.balance += total;
-      saveState();
-      showToast(`Продано всё за ${total} X`);
-      renderAll();
-    }
-    function copyId() {
-      const id = document.getElementById('profId').textContent;
-      navigator.clipboard?.writeText(id).catch(() => {});
-      showToast('ID скопирован: ' + id);
-    }
+    function setProfileTab(t) { profileTab = t; document.getElementById('segInv').classList.toggle('active', t === 'inv'); document.getElementById('segHist').classList.toggle('active', t === 'hist'); renderProfile(); }
+    function sellOne(uid) { const i = state.inventory.findIndex(x => x.uid === uid); if (i === -1) return; const [it] = state.inventory.splice(i, 1); state.balance += Math.round(it.value * 0.7); saveState(); showToast(`+${Math.round(it.value * 0.7)} X`); renderAll(); } function sellAll() { if (!state.inventory.length) return showToast('Пусто'); const sum = state.inventory.reduce((s, it) => s + Math.round(it.value * 0.7), 0); state.inventory = []; state.balance += sum; saveState(); showToast(`Продано за ${sum} X`); renderAll(); }
+
     function renderProfile() {
       const tg = window.Telegram?.WebApp?.initDataUnsafe?.user;
       const name = tg?.username ? '@' + tg.username : (tg?.first_name || '@Player');
       document.getElementById('profName').textContent = name;
-      document.getElementById('profAvatar').textContent = name.replace('@', '')[0]?.toUpperCase() || 'P';
-      document.getElementById('profBal').textContent = state.balance;
+      document.getElementById('profAvatar').textContent = name.replace('@', '')[0]?.toUpperCase() || 'X';
       document.getElementById('stOpened').textContent = state.opened;
       document.getElementById('stUpgrades').textContent = state.upgrades;
       document.getElementById('stCoinsWon').textContent = state.coinsWon;
       document.getElementById('stInvVal').textContent = state.inventory.reduce((s, x) => s + x.value, 0);
 
-      const best = state.inventory.length
-        ? state.inventory.reduce((a, b) => b.value > a.value ? b : a)
-        : null;
+      const best = state.inventory.length ? state.inventory.reduce((a, b) => b.value > a.value ? b : a) : null;
       document.getElementById('bestDropBox').innerHTML = best
-        ? `<div style="font-size:48px;">${best.emoji}</div>
-           <div>
-             <div style="color:var(--gold);font-size:11px;font-weight:800;letter-spacing:0.6px;">ЛУЧШИЙ ДРОП</div>
-             <div style="font-size:17px;font-weight:900;">${best.name}</div>
-             <div style="display:flex;align-items:center;gap:5px;margin-top:4px;font-weight:800;">
-               <span class="coin-icon">X</span>${best.value}
-             </div>
-             <div class="muted" style="margin-top:2px;">${best.source || 'из кейса'} ›</div>
-           </div>`
-        : `<div class="muted">Открой кейс, чтобы здесь появился лучший дроп.</div>`;
+        ? `<div style="font-size:46px;">${best.emoji}</div><div><div style="color:var(--gold);font-size:11px;font-weight:900;">ЛУЧШИЙ ДРОП</div><div style="font-size:17px;font-weight:900;">${best.name}</div><div class="muted">${best.value} X · ${best.source || 'кейс'}</div></div>`
+        : `<div class="muted">Открой кейс, чтобы появился лучший дроп.</div>`;
 
       const sub = document.getElementById('profileSubContent');
       if (profileTab === 'inv') {
         sub.innerHTML = state.inventory.length
-          ? `<div class="inv-grid">${state.inventory.map(it => `
-              <div class="inv-item">
-                <div style="font-size:38px;">${it.emoji}</div>
-                <div style="font-weight:800;font-size:13px;">${it.name}</div>
-                <div class="muted">${it.value} X</div>
-                <button class="btn dark" style="padding:7px;font-size:12px;" onclick="sellOne('${it.uid}')">Продать (${Math.round(it.value * 0.7)} X)</button>
-              </div>
-            `).join('')}</div>`
+          ? `<div class="inv-grid">${state.inventory.map(it => `<div class="inv-item"><div style="font-size:36px;">${it.emoji}</div><div style="font-weight:800;font-size:13px;">${it.name}</div><div class="muted">${it.value} X</div><button class="btn dark" style="padding:7px;font-size:12px;" onclick="sellOne('${it.uid}')">Продать (${Math.round(it.value * 0.7)} X)</button></div>`).join('')}</div>`
           : `<div class="card muted" style="text-align:center;">Инвентарь пуст</div>`;
       } else {
         sub.innerHTML = state.history.length
           ? `<div class="card">${state.history.map(h => `<div style="padding:7px 0;border-bottom:1px solid var(--line);font-size:13px;">${h}</div>`).join('')}</div>`
-          : `<div class="card muted" style="text-align:center;">История пока пуста</div>`;
+          : `<div class="card muted" style="text-align:center;">История пуста</div>`;
       }
     }
 
     function renderAll() {
       document.getElementById('balance').textContent = state.balance;
-      renderCases();
-      renderUpgrade();
-      renderQuests();
-      renderProfile();
-      updateFreeTimer();
+      renderCases(); renderUpgrade(); renderQuests(); renderProfile(); updateFreeTimer();
     }
 
-    try {
-      window.Telegram?.WebApp?.ready();
-      window.Telegram?.WebApp?.expand();
-    } catch {}
+    function hidePreloader() {
+      const fill = document.getElementById('loadFill');
+      const txt = document.getElementById('loadText');
+      const pre = document.getElementById('preloader');
+      let p = 0;
+      const timer = setInterval(() => {
+        p = Math.min(100, p + 25);
+        if (fill) fill.style.width = p + '%';
+        if (txt) txt.textContent = `Загрузка интерфейса... ${p}%`;
+        if (p >= 100) {
+          clearInterval(timer);
+          setTimeout(() => pre?.classList.add('hide'), 140);
+        }
+      }, 90);
+      setTimeout(() => pre?.classList.add('hide'), 1500);
+    }
 
-    setInterval(updateFreeTimer, 1000);
+    try { window.Telegram?.WebApp?.ready(); window.Telegram?.WebApp?.expand(); } catch {}
     renderAll();
-    window.addEventListener('load', () => {
-      setTimeout(() => document.getElementById('preloader')?.classList.add('hide'), 350);
-    });
+    hidePreloader();
+    setInterval(updateFreeTimer, 1000);
   </script>
 </body>
 </html>
