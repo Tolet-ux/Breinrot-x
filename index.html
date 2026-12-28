@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Brainrot X — Cases & Upgrader</title>
+  <style>
+    :root {
+      --bg: #04101a;
+      --panel: #081c2c;
+      --panel-2: #0d273b;
+      --cyan: #00f5ff;
+      --teal: #00ffc8;
+      --text: #e9fbff;
+      --muted: #8ab8c7;
+      --gold: #ffd147;
+      --border: rgba(0, 245, 255, 0.35);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background:
+        radial-gradient(circle at 50% -10%, rgba(0, 255, 200, 0.18), transparent 45%),
+        radial-gradient(circle at 15% 30%, rgba(0, 245, 255, 0.14), transparent 40%),
+        var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 18px 14px 40px;
+    }
+
+    .app {
+      max-width: 960px;
+      margin: 0 auto;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 18px;
+      border-radius: 18px;
+      background: rgba(8, 28, 44, 0.9);
+      border: 1px solid var(--border);
+      box-shadow: 0 0 28px rgba(0, 245, 255, 0.12);
+      margin-bottom: 18px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: 0.4px;
+      color: var(--teal);
+      text-shadow: 0 0 14px rgba(0, 255, 200, 0.45);
+    }
+
+    .stats {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .pill {
+      padding: 8px 14px;
+      border-radius: 999px;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .pill span {
+      color: var(--gold);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+      gap: 14px;
+    }
+
+    .case-card {
+      background: linear-gradient(180deg, rgba(13, 39, 59, 0.96), rgba(6, 20, 32, 0.98));
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+    }
+
+    .case-card:hover {
+      transform: translateY(-3px);
+      border-color: var(--teal);
+      box-shadow: 0 0 24px rgba(0, 255, 200, 0.22);
+    }
+
+    .art-box {
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      border-radius: 14px;
+      overflow: hidden;
+      position: relative;
+      background: radial-gradient(circle at 30% 20%, rgba(0, 255, 213, 0.22), rgba(7, 24, 38, 0.95));
+      border: 1px solid rgba(0, 245, 255, 0.32);
+      display: grid;
+      place-items: center;
+    }
+
+    .art-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .art-fallback {
+      display: none;
+      padding: 10px;
+      text-align: center;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--cyan);
+    }
+
+    .case-title {
+      font-size: 16px;
+      font-weight: 800;
+      text-align: center;
+    }
+
+    .case-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .price {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--gold);
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      border-radius: 12px;
+      padding: 9px 12px;
+      font-weight: 800;
+      font-size: 13px;
+      color: #04131d;
+      background: linear-gradient(90deg, var(--cyan), var(--teal));
+      box-shadow: 0 0 16px rgba(0, 245, 255, 0.28);
+      transition: filter 0.15s ease, transform 0.12s ease;
+    }
+
+    button:hover {
+      filter: brightness(1.08);
+    }
+
+    button:active {
+      transform: scale(0.97);
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 10, 17, 0.82);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      width: 100%;
+      max-width: 380px;
+      background: var(--panel);
+      border: 1px solid var(--teal);
+      border-radius: 20px;
+      padding: 20px;
+      text-align: center;
+      box-shadow: 0 0 36px rgba(0, 255, 200, 0.25);
+    }
+
+    .modal .art-box {
+      max-width: 220px;
+      margin: 12px auto 14px;
+    }
+
+    .modal h2 {
+      font-size: 20px;
+      color: var(--teal);
+    }
+
+    .modal p {
+      color: var(--muted);
+      margin-top: 6px;
+      font-size: 14px;
+    }
+
+    .modal-actions {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      margin-top: 16px;
+    }
+
+    .btn-ghost {
+      background: var(--panel-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      box-shadow: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <div class="brand">Brainrot X</div>
+      <div class="stats">
+        <div class="pill">Баланс: <span id="balance">1000</span> X</div>
+        <div class="pill">Инвентарь: <span id="inv-count">0</span></div>
+      </div>
+    </header>
+
+    <main class="grid" id="cases-grid"></main>
+  </div>
+
+  <div class="modal-backdrop" id="modal">
+    <div class="modal">
+      <h2 id="modal-title">Кейс</h2>
+      <div class="art-box">
+        <img id="modal-img" src="" alt="" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';" />
+        <div class="art-fallback" id="modal-fallback"></div>
+      </div>
+      <p id="modal-drop"></p>
+      <div class="modal-actions">
+        <button id="modal-upgrade">Апгрейд</button>
+        <button class="btn-ghost" id="modal-close">Закрыть</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const ASSET_VERSION = 'v12';
+    const STORAGE_KEY = 'brainrot_x_state_v4';
+
+    const CASES = [
+      { id: 'dragon', name: 'Dragon Case', price: 250, img: 'assets/dragon.jpg', drops: ['Golden Dragon', 'Fire Ember', '150 X'] },
+      { id: 'aqua',   name: 'Aqua Case',   price: 180, img: 'assets/aqua.jpg',   drops: ['Aqua Dragon', 'Coral Core', '120 X'] },
+      { id: 'baf',    name: 'BAF Case',    price: 220, img: 'assets/baf.jpg',    drops: ['Crown BAF', 'Red Muscle', '140 X'] },
+      { id: 'ice',    name: 'Ice Case',    price: 150, img: 'assets/ice.jpg',    drops: ['Twin Frost', 'Ice Block', '90 X'] },
+      { id: 'noob',   name: 'Noob Case',   price: 100, img: 'assets/noob.jpg',   drops: ['Hat Noob', 'Stud Brick', '75 X'] },
+    ];
+
+    const state = loadState();
+    let lastOpenedCase = null;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (_) {}
+      return { balance: 1000, inventory: [] };
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (_) {}
+    }
+
+    function renderStats() {
+      document.getElementById('balance').textContent = state.balance;
+      document.getElementById('inv-count').textContent = state.inventory.length;
+    }
+
+    function renderCases() {
+      const grid = document.getElementById('cases-grid');
+      grid.innerHTML = CASES.map((c) => `
+        <article class="case-card">
+          <div class="art-box">
+            <img
+              src="${c.img}?${ASSET_VERSION}"
+              alt="${c.name}"
+              loading="lazy"
+              onerror="this.style.display='none'; this.nextElementSibling.style.display='block';"
+            />
+            <div class="art-fallback">${c.name}</div>
+          </div>
+          <div class="case-title">${c.name}</div>
+          <div class="case-meta">
+            <span class="price">${c.price} X</span>
+            <button onclick="openCase('${c.id}')">Открыть</button>
+          </div>
+        </article>
+      `).join('');
+    }
+
+    function openCase(id) {
+      const c = CASES.find((item) => item.id === id);
+      if (!c) return;
+      if (state.balance < c.price) {
+        alert('Не хватает X монет для открытия этого кейса.');
+        return;
+      }
+      state.balance -= c.price;
+      const reward = c.drops[Math.floor(Math.random() * c.drops.length)];
+      state.inventory.push({ caseId: c.id, reward, img: c.img });
+      saveState();
+      renderStats();
+
+      lastOpenedCase = c;
+      const modal = document.getElementById('modal');
+      const img = document.getElementById('modal-img');
+      const fallback = document.getElementById('modal-fallback');
+
+      document.getElementById('modal-title').textContent = c.name;
+      document.getElementById('modal-drop').textContent = `Выпало: ${reward}`;
+      fallback.textContent = reward;
+      fallback.style.display = 'none';
+      img.style.display = 'block';
+      img.src = `${c.img}?${ASSET_VERSION}`;
+      img.alt = c.name;
+      modal.classList.add('open');
+    }
+
+    document.getElementById('modal-close').addEventListener('click', () => {
+      document.getElementById('modal').classList.remove('open');
+    });
+
+    document.getElementById('modal-upgrade').addEventListener('click', () => {
+      if (!lastOpenedCase) return;
+      const win = Math.random() < 0.45;
+      const dropEl = document.getElementById('modal-drop');
+      if (win) {
+        const bonus = Math.round(lastOpenedCase.price * 1.5);
+        state.balance += bonus;
+        dropEl.textContent = `Золотой шанс! Апгрейд прошёл: +${bonus} X`;
+      } else {
+        dropEl.textContent = 'Апгрейд не прошёл — попробуй ещё раз.';
+      }
+      saveState();
+      renderStats();
+    });
+
+    renderStats();
+    renderCases();
+  </script>
+</body>
+</html>
